@@ -10,12 +10,14 @@ const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const { apiLimiter } = require('./middleware/rateLimiter');
 
-const app = express();
+const allowedOrigins = env.CLIENT_URL
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
 
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(
   cors({
-    origin: env.CLIENT_URL,
+    origin: allowedOrigins,
     credentials: true,
   })
 );
