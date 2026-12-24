@@ -16,29 +16,17 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
-const defaultOrigins = [
+const allowedOrigins = [
   'http://localhost:5173',
-  'http://localhost:3000',
   'https://fitness-tracker-frontend-three-ashen.vercel.app',
+  'https://mern-fitness-backend-mu.vercel.app',
 ];
-
-const envOrigins = (env.CLIENT_URL || '')
-  .split(',')
-  .map((o) => o.trim().replace(/\/$/, ''))
-  .filter(Boolean);
-
-const allowedOrigins = [...new Set([...defaultOrigins, ...envOrigins])];
 
 app.use(
   cors({
-    origin: (origin, callback) => {
+    origin: function (origin, callback) {
       if (!origin) return callback(null, true);
-      const cleanOrigin = origin.replace(/\/$/, '');
-      if (
-        allowedOrigins.includes(cleanOrigin) ||
-        cleanOrigin.endsWith('.vercel.app') ||
-        env.NODE_ENV !== 'production'
-      ) {
+      if (allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
         return callback(null, true);
       }
       return callback(null, true);
