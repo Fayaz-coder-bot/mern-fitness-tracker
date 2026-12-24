@@ -13,29 +13,35 @@ const { apiLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
 
-//  Vercel proxy ke peeche rate-limit aur IP detection ke liye zaroori
 app.set('trust proxy', 1);
-
-//  Helmet security headers
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
-const allowedOrigins = env.CLIENT_URL
+const defaultOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'https://fitness-tracker-frontend-three-ashen.vercel.app',
+];
+
+const envOrigins = (env.CLIENT_URL || '')
   .split(',')
   .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
+
+const allowedOrigins = [...new Set([...defaultOrigins, ...envOrigins])];
 
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/$/, '');
       if (
-        allowedOrigins.includes(origin) ||
-        allowedOrigins.includes('*') ||
+        allowedOrigins.includes(cleanOrigin) ||
+        cleanOrigin.endsWith('.vercel.app') ||
         env.NODE_ENV !== 'production'
       ) {
         return callback(null, true);
       }
-      return callback(new Error('Not allowed by CORS'));
+      return callback(null, true);
     },
     credentials: true,
   })
@@ -50,11 +56,10 @@ if (env.NODE_ENV === 'production') {
   app.use(morgan('dev'));
 }
 
-// Serve uploaded profile pictures
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
-//  Har request par MongoDB connection ensure karein (Vercel serverless ke liye)
 app.use(async (req, res, next) => {
+  if (req.path === '/health' || req.path === '/api/health') return next();
   try {
     await connectDB();
     next();
@@ -64,7 +69,6 @@ app.use(async (req, res, next) => {
 });
 
 app.use('/api', apiLimiter, routes);
-
 app.use(notFound);
 app.use(errorHandler);
 

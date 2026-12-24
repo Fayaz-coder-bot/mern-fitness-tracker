@@ -64,12 +64,11 @@ export default function Login() {
         Enter your credentials to access your dashboard.
       </p>
 
-      {/* ✅ CUSTOM GOOGLE BUTTON (Hamesha dikhega) */}
       <button
         type="button"
         onClick={() => handleGoogleLogin()}
         disabled={googleLoading}
-        className="w-full py-3.5 px-4 mb-6 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border-2 border-slate-300 dark:border-slate-600 text-slate-800 dark:text-white font-bold rounded-xl shadow-md transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-60"
+        className="w-full py-3.5 px-4 mb-5 bg-white dark:bg-[#0F172A] hover:bg-slate-50 dark:hover:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center gap-3 disabled:opacity-70"
       >
         <svg className="w-5 h-5" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -80,7 +79,6 @@ export default function Login() {
         {googleLoading ? 'Connecting to Google...' : 'Continue with Google'}
       </button>
 
-      {/* Divider */}
       <div className="relative flex items-center justify-center mb-6">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-slate-200 dark:border-slate-700"></div>
@@ -110,7 +108,7 @@ export default function Login() {
           <button
             type="button"
             onClick={() => setShowPassword((s) => !s)}
-            className="absolute right-4 top-[38px] text-xs font-bold text-blue-600 hover:text-blue-500"
+            className="absolute right-4 top-[38px] text-xs font-bold text-blue-600 hover:text-blue-500 transition-colors"
           >
             {showPassword ? 'HIDE' : 'SHOW'}
           </button>
@@ -119,7 +117,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full py-4 px-6 mt-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg transition-all duration-300 transform hover:-translate-y-1 disabled:opacity-70"
+          className="w-full py-4 px-6 mt-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-[0_10px_20px_-10px_rgba(59,130,246,0.8)] hover:shadow-[0_20px_30px_-10px_rgba(59,130,246,1)] transition-all duration-300 transform hover:-translate-y-1 active:translate-y-0 disabled:opacity-70"
         >
           {submitting ? 'Signing in...' : 'Sign In'}
         </button>
@@ -127,7 +125,7 @@ export default function Login() {
 
       <div className="mt-8 text-center text-sm text-slate-600 dark:text-slate-400">
         Don&apos;t have an account?{' '}
-        <Link to="/register" className="font-bold text-blue-600 hover:text-blue-500">
+        <Link to="/register" className="font-bold text-blue-600 hover:text-blue-500 transition-colors">
           Create one
         </Link>
       </div>

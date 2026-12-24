@@ -7,17 +7,24 @@ if (!cached) {
 }
 
 const connectDB = async () => {
-  if (cached.conn) return cached.conn;
+  if (cached.conn && mongoose.connection.readyState === 1) {
+    return cached.conn;
+  }
 
   if (!cached.promise) {
     cached.promise = mongoose
-      .connect(env.MONGO_URI, { bufferCommands: false })
+      .connect(env.MONGO_URI, {
+        bufferCommands: false,
+        serverSelectionTimeoutMS: 15000,
+        maxPoolSize: 10,
+      })
       .then((m) => {
         console.log('[db] MongoDB connected');
         return m;
       })
       .catch((err) => {
         cached.promise = null;
+        cached.conn = null;
         console.error('[db] Connection error:', err.message);
         throw err;
       });

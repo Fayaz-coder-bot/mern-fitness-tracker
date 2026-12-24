@@ -51,7 +51,7 @@ export default function Register() {
         setGoogleLoading(false);
       }
     },
-    onError: () => toast.error('Google Auth Failed'),
+    onError: () => toast.error('Google Auth failed'),
   });
 
   return (
@@ -63,7 +63,6 @@ export default function Register() {
         Start your journey to a healthier you.
       </p>
 
-      {/* ✅ CUSTOM GOOGLE BUTTON */}
       <button
         type="button"
         onClick={() => handleGoogleLogin()}
@@ -79,7 +78,6 @@ export default function Register() {
         {googleLoading ? 'Connecting to Google...' : 'Sign up with Google'}
       </button>
 
-      {/* Divider */}
       <div className="relative flex items-center justify-center mb-6">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-slate-200 dark:border-slate-700"></div>

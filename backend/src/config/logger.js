@@ -3,8 +3,8 @@ const path = require('path');
 
 const isServerless = Boolean(process.env.VERCEL);
 
-let combinedStream = null;
-let errorStream = null;
+let combinedStream = process.stdout;
+let errorStream = process.stderr;
 
 if (!isServerless) {
   try {
@@ -12,14 +12,19 @@ if (!isServerless) {
     if (!fs.existsSync(LOG_DIR)) fs.mkdirSync(LOG_DIR, { recursive: true });
     combinedStream = fs.createWriteStream(path.join(LOG_DIR, 'combined.log'), { flags: 'a' });
     errorStream = fs.createWriteStream(path.join(LOG_DIR, 'error.log'), { flags: 'a' });
-  } catch (err) {
-    console.warn('[logger] File logging disabled:', err.message);
+  } catch {
+    combinedStream = process.stdout;
+    errorStream = process.stderr;
   }
 }
 
 const fmtArg = (a) => {
   if (typeof a === 'object') {
-    try { return JSON.stringify(a); } catch { return String(a); }
+    try {
+      return JSON.stringify(a);
+    } catch {
+      return String(a);
+    }
   }
   return String(a);
 };
@@ -31,8 +36,8 @@ const write = (stream, level, args) => {
 };
 
 module.exports = {
-  combinedStream: combinedStream || process.stdout,
-  errorStream: errorStream || process.stderr,
+  combinedStream,
+  errorStream,
   info: (...args) => {
     write(combinedStream, 'INFO', args);
     console.log(...args);

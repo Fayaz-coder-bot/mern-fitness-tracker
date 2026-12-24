@@ -16,9 +16,7 @@ const register = asyncHandler(async (req, res) => {
   const user = await User.create({ name, email, password, consent });
   const token = signToken(user._id);
 
-  res
-    .status(201)
-    .json(new ApiResponse(201, { user, token }, 'Registered successfully'));
+  res.status(201).json(new ApiResponse(201, { user, token }, 'Registered successfully'));
 });
 
 const login = asyncHandler(async (req, res) => {
@@ -35,33 +33,30 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const googleLogin = asyncHandler(async (req, res) => {
-  const { idToken, accessToken } = req.body;
+  const { idToken, credential, accessToken } = req.body;
+  const tokenToVerify = idToken || credential;
 
-  if (!idToken && !accessToken) {
+  if (!tokenToVerify && !accessToken) {
     throw new ApiError(400, 'Google token is required');
   }
 
-  let email, name, picture;
+  let email;
+  let name;
+  let picture;
 
-  // 1. Agar frontend se idToken aaya hai (GoogleLogin component)
-  if (idToken) {
+  if (tokenToVerify) {
     const ticket = await client.verifyIdToken({
-      idToken,
+      idToken: tokenToVerify,
       audience: process.env.GOOGLE_CLIENT_ID,
     });
     const payload = ticket.getPayload();
     email = payload.email;
     name = payload.name;
     picture = payload.picture;
-  } 
-  // 2. Agar frontend se accessToken aaya hai (useGoogleLogin custom button)
-  else if (accessToken) {
-    const response = await fetch(
-      'https://www.googleapis.com/oauth2/v3/userinfo',
-      {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      }
-    );
+  } else if (accessToken) {
+    const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
 
     if (!response.ok) {
       throw new ApiError(401, 'Invalid Google access token');
@@ -77,14 +72,11 @@ const googleLogin = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'Could not retrieve email from Google');
   }
 
-  // 3. User ko DB mein dhoondein ya naya banayein
   let user = await User.findOne({ email: email.toLowerCase() });
 
   if (!user) {
-    // Google user ke liye random secure password generate karein (min 6 chars)
     const randomPass =
-      Math.random().toString(36).slice(-10) +
-      Math.random().toString(36).slice(-10);
+      Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-10);
 
     user = await User.create({
       name: name || 'Google User',
@@ -98,7 +90,6 @@ const googleLogin = asyncHandler(async (req, res) => {
     await user.save();
   }
 
-  // 4. Apna JWT token generate karke return karein
   const token = signToken(user._id);
   res.json(new ApiResponse(200, { user, token }, 'Logged in with Google'));
 });
